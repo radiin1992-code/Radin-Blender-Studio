@@ -1,76 +1,53 @@
-// Radin Blender Studio — Cloudflare MCP bridge
-// Bind a KV namespace as RADIN_STATE and set secret MCP_TOKEN.
-const cors = { "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Methods":"GET,POST,OPTIONS", "Access-Control-Allow-Headers":"Content-Type,Authorization,Mcp-Session-Id", "Access-Control-Expose-Headers":"Mcp-Session-Id" };
-const json = (body,status=200,extra={}) => new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json",...cors,...extra}});
-const text = (body,status=200) => new Response(body,{status,headers:{"Content-Type":"text/plain; charset=utf-8",...cors}});
-const tools = [
-{name:"scene_get",description:"Read the current Blender Studio scene and all objects.",inputSchema:{type:"object",properties:{},additionalProperties:false}},
-{name:"object_create",description:"Create a mesh primitive in the open editor. Supported: Box, Sphere, Cylinder, Cone, Torus, Plane.",inputSchema:{type:"object",properties:{kind:{type:"string",enum:["Box","Sphere","Cylinder","Cone","Torus","Plane"]},name:{type:"string"},position:{type:"array",items:{type:"number"},minItems:3,maxItems:3}},required:["kind"],additionalProperties:false}},
-{name:"object_transform",description:"Set an object's position, Euler rotation in degrees, and/or scale by its exact name.",inputSchema:{type:"object",properties:{name:{type:"string"},position:{type:"array",items:{type:"number"},minItems:3,maxItems:3},rotation:{type:"array",items:{type:"number"},minItems:3,maxItems:3},scale:{type:"array",items:{type:"number"},minItems:3,maxItems:3}},required:["name"],additionalProperties:false}},
-{name:"material_set",description:"Set an object's material color, metallic, roughness, and opacity.",inputSchema:{type:"object",properties:{name:{type:"string"},color:{type:"string"},metallic:{type:"number",minimum:0,maximum:1},roughness:{type:"number",minimum:0,maximum:1},opacity:{type:"number",minimum:0.05,maximum:1}},required:["name"],additionalProperties:false}},
-{name:"object_delete",description:"Delete an object by name.",inputSchema:{type:"object",properties:{name:{type:"string"}},required:["name"],additionalProperties:false}},
-{name:"animation_keyframe",description:"Insert a transform keyframe for an object at a frame number.",inputSchema:{type:"object",properties:{name:{type:"string"},frame:{type:"integer",minimum:1,maximum:900}},required:["name","frame"],additionalProperties:false}},
-{name:"render_settings",description:"Set animation output frame range and frames per second.",inputSchema:{type:"object",properties:{frameEnd:{type:"integer",minimum:2,maximum:900},fps:{type:"integer",enum:[24,30,60]}},additionalProperties:false}},
-{name:"render_request",description:"Queue a render request in the editor. The connected app must be open; this does not claim MP4 encoding is available.",inputSchema:{type:"object",properties:{format:{type:"string",enum:["preview","mp4"]}},required:["format"],additionalProperties:false}}
-];
-async function readState(env){return await env.RADIN_STATE.get("scene","json")||{scene:{objects:[],keys:{},frameEnd:120,fps:30},commands:[]};}
-async function writeState(env,s){await env.RADIN_STATE.put("scene",JSON.stringify(s));}
-function auth(req,env){const h=req.headers.get("Authorization")||"";return !!env.MCP_TOKEN && h==="Bearer "+env.MCP_TOKEN;}
-function toolResult(value){return {content:[{type:"text",text:JSON.stringify(value)}],structuredContent:value};}
-async function callTool(name,args,env){
- const s=await readState(env);const objs=s.scene.objects;
- const find=n=>objs.find(o=>o.name===n);
- let result;
- if(name==="scene_get") result=s.scene;
- else if(name==="object_create"){
-  const n=args.name||args.kind+"_"+(objs.length+1);const o={name:n,kind:args.kind,position:args.position||[0,1,0],rotation:[0,0,0],scale:[1,1,1],color:"#a5ef45",metalness:.1,roughness:.55,opacity:1};
-  if(find(n))throw Error("An object with that name already exists.");objs.push(o);result=o;
- } else if(name==="object_transform"){
-  const o=find(args.name);if(!o)throw Error("Object not found: "+args.name);if(args.position)o.position=args.position;if(args.rotation)o.rotation=args.rotation.map(v=>v*Math.PI/180);if(args.scale)o.scale=args.scale;result=o;
- } else if(name==="material_set"){
-  const o=find(args.name);if(!o)throw Error("Object not found: "+args.name);for(const [a,b] of [["color","color"],["metallic","metalness"],["roughness","roughness"],["opacity","opacity"]])if(args[a]!==undefined)o[b]=args[a];result=o;
- } else if(name==="object_delete"){
-  const i=objs.findIndex(o=>o.name===args.name);if(i<0)throw Error("Object not found: "+args.name);objs.splice(i,1);result={deleted:args.name};
- } else if(name==="animation_keyframe"){
-  const o=find(args.name);if(!o)throw Error("Object not found: "+args.name);(s.scene.keys[o.name]??=[]).push({frame:args.frame,position:o.position,rotation:o.rotation,scale:o.scale});result={name:o.name,frame:args.frame};
- } else if(name==="render_settings"){
-  if(args.frameEnd)s.scene.frameEnd=args.frameEnd;if(args.fps)s.scene.fps=args.fps;result={frameEnd:s.scene.frameEnd,fps:s.scene.fps};
- } else if(name==="render_request"){
-  const cmd={id:crypto.randomUUID(),type:"render_request",format:args.format||"preview",createdAt:Date.now()};s.commands.push(cmd);result={queued:true,commandId:cmd.id,format:cmd.format};
- } else throw Error("Unknown tool: "+name);
- await writeState(env,s);return result;
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { z } from "zod";
+import { env as workerEnv } from "cloudflare:workers";
+
+const cors = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
+const json = (body,status=200) => new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json",...cors}});
+async function readState(e){return await e.RADIN_STATE.get("scene","json")||{scene:{objects:[],keys:{},frameEnd:120,fps:30},commands:[]}}
+async function writeState(e,s){await e.RADIN_STATE.put("scene",JSON.stringify(s))}
+function findObject(scene,name){const o=scene.objects.find(x=>x.name===name);if(!o)throw Error("Object not found: "+name);return o}
+const output=value=>({content:[{type:"text",text:JSON.stringify(value)}]});
+
+function createServer(){
+ const server=new McpServer({name:"radin-blender-studio",version:"0.2.0"});
+ server.registerTool("scene_get",{description:"Read the current editor scene and all mesh objects."},async()=>output((await readState(workerEnv)).scene));
+ server.registerTool("object_create",{description:"Create a Box, Sphere, Cylinder, Cone, Torus or Plane mesh.",inputSchema:{kind:z.enum(["Box","Sphere","Cylinder","Cone","Torus","Plane"]),name:z.string().optional(),position:z.array(z.number()).length(3).optional()}},async({kind,name,position})=>{
+  const s=await readState(workerEnv),n=name||kind+"_"+(s.scene.objects.length+1);
+  if(s.scene.objects.some(o=>o.name===n))throw Error("An object with that name already exists.");
+  const o={name:n,kind,position:position||[0,1,0],rotation:[0,0,0],scale:[1,1,1],color:"#a5ef45",metalness:.1,roughness:.55,opacity:1};
+  s.scene.objects.push(o);await writeState(workerEnv,s);return output(o)
+ });
+ server.registerTool("object_transform",{description:"Set an object's position, Euler rotation in degrees, and/or scale.",inputSchema:{name:z.string(),position:z.array(z.number()).length(3).optional(),rotation:z.array(z.number()).length(3).optional(),scale:z.array(z.number()).length(3).optional()}},async({name,position,rotation,scale})=>{
+  const s=await readState(workerEnv),o=findObject(s.scene,name);if(position)o.position=position;if(rotation)o.rotation=rotation.map(v=>v*Math.PI/180);if(scale)o.scale=scale;await writeState(workerEnv,s);return output(o)
+ });
+ server.registerTool("material_set",{description:"Set an object's base color, metallic, roughness and opacity.",inputSchema:{name:z.string(),color:z.string().optional(),metallic:z.number().min(0).max(1).optional(),roughness:z.number().min(0).max(1).optional(),opacity:z.number().min(.05).max(1).optional()}},async({name,color,metallic,roughness,opacity})=>{
+  const s=await readState(workerEnv),o=findObject(s.scene,name);if(color!==undefined)o.color=color;if(metallic!==undefined)o.metalness=metallic;if(roughness!==undefined)o.roughness=roughness;if(opacity!==undefined)o.opacity=opacity;await writeState(workerEnv,s);return output(o)
+ });
+ server.registerTool("object_delete",{description:"Delete a mesh object by exact name.",inputSchema:{name:z.string()}},async({name})=>{
+  const s=await readState(workerEnv),i=s.scene.objects.findIndex(o=>o.name===name);if(i<0)throw Error("Object not found: "+name);s.scene.objects.splice(i,1);delete s.scene.keys[name];await writeState(workerEnv,s);return output({deleted:name})
+ });
+ server.registerTool("animation_keyframe",{description:"Insert a transform keyframe for an object at a frame number.",inputSchema:{name:z.string(),frame:z.number().int().min(1).max(900)}},async({name,frame})=>{
+  const s=await readState(workerEnv),o=findObject(s.scene,name);(s.scene.keys[name]||=[]).push({frame,position:o.position,rotation:o.rotation,scale:o.scale});s.scene.keys[name].sort((a,b)=>a.frame-b.frame);await writeState(workerEnv,s);return output({name,frame})
+ });
+ server.registerTool("render_settings",{description:"Set animation frame range and frames per second.",inputSchema:{frameEnd:z.number().int().min(2).max(900).optional(),fps:z.number().int().refine(v=>[24,30,60].includes(v)).optional()}},async({frameEnd,fps})=>{
+  const s=await readState(workerEnv);if(frameEnd!==undefined)s.scene.frameEnd=frameEnd;if(fps!==undefined)s.scene.fps=fps;await writeState(workerEnv,s);return output({frameEnd:s.scene.frameEnd,fps:s.scene.fps})
+ });
+ server.registerTool("render_request",{description:"Queue a render request for the connected editor. MP4 encoding needs a supported browser codec or a separate FFmpeg service.",inputSchema:{format:z.enum(["preview","mp4"])}},async({format})=>{
+  const s=await readState(workerEnv),cmd={id:crypto.randomUUID(),type:"render_request",format,createdAt:Date.now()};s.commands.push(cmd);await writeState(workerEnv,s);return output({queued:true,commandId:cmd.id,format})
+ });
+ return server
 }
-export default {
- async fetch(req,env){
-  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
-  const url=new URL(req.url);
-  if(!auth(req,env))return json({error:"Unauthorized. Configure the MCP bearer token."},401);
-  if(url.pathname==="/health")return json({ok:true,service:"Radin Blender Studio MCP",protocol:"2025-11-25"});
-  if(url.pathname==="/bridge/sync"&&req.method==="POST"){
-   const body=await req.json();
-   if(!body||!Array.isArray(body.objects))return json({error:"Expected scene objects"},400);
-   const s=await readState(env);
-   s.scene={...s.scene,...body};
-   await writeState(env,s);
-   return json({ok:true,objectCount:s.scene.objects.length});
-  }
-  if(url.pathname==="/bridge/poll"&&req.method==="GET"){
-   const s=await readState(env);return json({scene:s.scene,commands:s.commands});
-  }
-  if(url.pathname==="/bridge/ack"&&req.method==="POST"){
-   const body=await req.json();const s=await readState(env);s.commands=s.commands.filter(c=>c.id!==body.id);await writeState(env,s);return json({ok:true});
-  }
-  if(url.pathname!=="/mcp"||req.method!=="POST")return json({error:"Not found"},404);
-  let msg;try{msg=await req.json()}catch{return json({error:"Invalid JSON"},400)}
-  const base={jsonrpc:"2.0",id:msg.id??null};
-  if(msg.method==="notifications/initialized")return new Response(null,{status:202,headers:cors});
-  if(msg.method==="initialize")return json({...base,result:{protocolVersion:msg.params?.protocolVersion||"2025-11-25",capabilities:{tools:{listChanged:false}},serverInfo:{name:"radin-blender-studio",version:"0.1.0"}}});
-  if(msg.method==="ping")return json({...base,result:{}});
-  if(msg.method==="tools/list")return json({...base,result:{tools}});
-  if(msg.method==="tools/call"){
-   try{const value=await callTool(msg.params?.name,msg.params?.arguments||{},env);return json({...base,result:toolResult(value)})}
-   catch(e){return json({...base,result:{content:[{type:"text",text:String(e.message||e)}],isError:true}})}
-  }
-  return json({jsonrpc:"2.0",id:msg.id??null,error:{code:-32601,message:"Method not found"}},200);
- }
-};
+const mcpHandler=createMcpHandler(createServer);
+export default {async fetch(request,env,ctx){
+ if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
+ const url=new URL(request.url),auth=request.headers.get("Authorization")||"";
+ if(!env.MCP_TOKEN||auth!=="Bearer "+env.MCP_TOKEN)return json({error:"Unauthorized. Configure the MCP bearer token."},401);
+ if(url.pathname==="/health")return json({ok:true,service:"Radin Blender Studio MCP",version:"0.2.0"});
+ if(url.pathname==="/bridge/sync"&&request.method==="POST"){const body=await request.json();if(!body||!Array.isArray(body.objects))return json({error:"Expected scene objects"},400);const s=await readState(env);s.scene={...s.scene,...body};await writeState(env,s);return json({ok:true,objectCount:s.scene.objects.length})}
+ if(url.pathname==="/bridge/poll"&&request.method==="GET"){const s=await readState(env);return json({scene:s.scene,commands:s.commands})}
+ if(url.pathname==="/bridge/ack"&&request.method==="POST"){const body=await request.json(),s=await readState(env);s.commands=s.commands.filter(c=>c.id!==body.id);await writeState(env,s);return json({ok:true})}
+ if(url.pathname==="/mcp")return mcpHandler(request,env,ctx);
+ return json({error:"Not found"},404)
+}};
