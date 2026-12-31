@@ -8,7 +8,7 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Scene object list, selection, duplicate, rename and delete
 - Transform editing: position, Euler rotation and scale
 - PBR material controls: base color, metallic, roughness and opacity
-- Viewport shading tools: wireframe, smooth/flat shading, normal recalculation and one-level triangle subdivision
+- Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation and one-level triangle subdivision
 - World and render controls: background, fog range, exposure, ambient/key light intensity and color, camera field of view
 - Keyframe timeline with transform interpolation
 - Project JSON save/export and import
