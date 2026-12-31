@@ -46,7 +46,15 @@ export default {
   const url=new URL(req.url);
   if(!auth(req,env))return json({error:"Unauthorized. Configure the MCP bearer token."},401);
   if(url.pathname==="/health")return json({ok:true,service:"Radin Blender Studio MCP",protocol:"2025-11-25"});
-  if(url.pathname==="/bridge/sync"&&req.method==="POST"){\n   const body=await req.json();if(!body||!Array.isArray(body.objects))return json({error:"Expected scene objects"},400);const s=await readState(env);s.scene={...s.scene,...body};await writeState(env,s);return json({ok:true,objectCount:s.scene.objects.length});\n  }\n  if(url.pathname==="/bridge/poll"&&req.method==="GET"){
+  if(url.pathname==="/bridge/sync"&&req.method==="POST"){
+   const body=await req.json();
+   if(!body||!Array.isArray(body.objects))return json({error:"Expected scene objects"},400);
+   const s=await readState(env);
+   s.scene={...s.scene,...body};
+   await writeState(env,s);
+   return json({ok:true,objectCount:s.scene.objects.length});
+  }
+  if(url.pathname==="/bridge/poll"&&req.method==="GET"){
    const s=await readState(env);return json({scene:s.scene,commands:s.commands});
   }
   if(url.pathname==="/bridge/ack"&&req.method==="POST"){
