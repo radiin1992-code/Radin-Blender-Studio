@@ -1,0 +1,30 @@
+name: Validate editor and MCP worker
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline application JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('index.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          inline = [s for s in scripts if s.strip()]
+          if not inline:
+              raise SystemExit('No inline application script found')
+          Path('/tmp/radin-app-check.js').write_text('\\n'.join(inline), encoding='utf-8')
+          print(f'Found {len(inline)} inline script(s)')
+          PY
+          node --check /tmp/radin-app-check.js
+      - name: Check Cloudflare Worker module syntax
+        run: node --check --input-type=module < cloudflare/worker.js
