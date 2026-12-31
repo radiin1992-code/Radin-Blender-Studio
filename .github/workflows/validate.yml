@@ -26,5 +26,7 @@ jobs:
           print(f'Found {len(inline)} inline script(s)')
           PY
           node --check /tmp/radin-app-check.js
+      - name: Install Cloudflare Worker dependencies
+        run: npm install --prefix cloudflare --ignore-scripts
       - name: Check Cloudflare Worker module syntax
-        run: node --check --input-type=module < cloudflare/worker.js
+        run: npm --prefix cloudflare run check
