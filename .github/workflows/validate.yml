@@ -18,11 +18,11 @@ jobs:
           from pathlib import Path
           import re
           html = Path('index.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>', html, re.I)
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', html, re.S | re.I)
           inline = [s for s in scripts if s.strip()]
           if not inline:
               raise SystemExit('No inline application script found')
-          Path('/tmp/radin-app-check.js').write_text('\\n'.join(inline), encoding='utf-8')
+          Path('/tmp/radin-app-check.js').write_text('\n'.join(inline), encoding='utf-8')
           print(f'Found {len(inline)} inline script(s)')
           PY
           node --check /tmp/radin-app-check.js
