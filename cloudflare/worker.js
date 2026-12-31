@@ -13,7 +13,7 @@ const output=value=>({content:[{type:"text",text:JSON.stringify(value)}]});
 function createServer(){
  const server=new McpServer({name:"radin-blender-studio",version:"0.2.0"});
  server.registerTool("scene_get",{description:"Read the current editor scene and all mesh objects."},async()=>output((await readState(workerEnv)).scene));
- server.registerTool("object_create",{description:"Create a Box, Sphere, Cylinder, Cone, Torus or Plane mesh.",inputSchema:{kind:z.enum(["Box","Sphere","Cylinder","Cone","Torus","Plane"]),name:z.string().optional(),position:z.array(z.number()).length(3).optional()}},async({kind,name,position})=>{
+ server.registerTool("object_create",{description:"Create a Box, Sphere, Cylinder, Cone, Torus or Plane mesh.",inputSchema:{kind:z.enum(["Box","Sphere","Cylinder","Cone","Torus","Plane","Icosphere","Capsule","Knot","Ring","Circle","Wedge"]),name:z.string().optional(),position:z.array(z.number()).length(3).optional()}},async({kind,name,position})=>{
   const s=await readState(workerEnv),n=name||kind+"_"+(s.scene.objects.length+1);
   if(s.scene.objects.some(o=>o.name===n))throw Error("An object with that name already exists.");
   const o={name:n,kind,position:position||[0,1,0],rotation:[0,0,0],scale:[1,1,1],color:"#a5ef45",metalness:.1,roughness:.55,opacity:1};
@@ -30,6 +30,9 @@ function createServer(){
  });
  server.registerTool("animation_keyframe",{description:"Insert a transform keyframe for an object at a frame number.",inputSchema:{name:z.string(),frame:z.number().int().min(1).max(900)}},async({name,frame})=>{
   const s=await readState(workerEnv),o=findObject(s.scene,name);(s.scene.keys[name]||=[]).push({frame,position:o.position,rotation:o.rotation,scale:o.scale});s.scene.keys[name].sort((a,b)=>a.frame-b.frame);await writeState(workerEnv,s);return output({name,frame})
+ });
+ server.registerTool("scene_settings",{description:"Set world background color, fog distances and render exposure.",inputSchema:{background:z.string().optional(),fogNear:z.number().min(0).max(500).optional(),fogFar:z.number().min(1).max(1000).optional(),exposure:z.number().min(.1).max(4).optional()}},async({background,fogNear,fogFar,exposure})=>{
+  const s=await readState(workerEnv);s.scene.settings={...(s.scene.settings||{})};if(background!==undefined)s.scene.settings.background=background;if(fogNear!==undefined)s.scene.settings.fogNear=fogNear;if(fogFar!==undefined)s.scene.settings.fogFar=fogFar;if(exposure!==undefined)s.scene.settings.exposure=exposure;await writeState(workerEnv,s);return output(s.scene.settings)
  });
  server.registerTool("render_settings",{description:"Set animation frame range and frames per second.",inputSchema:{frameEnd:z.number().int().min(2).max(900).optional(),fps:z.number().int().refine(v=>[24,30,60].includes(v)).optional()}},async({frameEnd,fps})=>{
   const s=await readState(workerEnv);if(frameEnd!==undefined)s.scene.frameEnd=frameEnd;if(fps!==undefined)s.scene.fps=fps;await writeState(workerEnv,s);return output({frameEnd:s.scene.frameEnd,fps:s.scene.fps})
