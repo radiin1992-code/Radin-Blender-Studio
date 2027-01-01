@@ -5,8 +5,8 @@ A mobile-first scene builder for creating blocky Roblox-style town roleplay shot
 ## Creator tools
 
 - Three.js viewport with touch orbit, pan, zoom, shadows and a ground grid
-- Quick-build town kits: full street layout, houses, shops, trees, streetlights, cars, police cars and blocky roleplay characters
-- Editable scene props with selection, visibility, search, duplicate, rename, delete, transforms and material/color controls
+- Quick-build town kits: full street layout, houses, shops, school, hospital, police station, gas station, parks, trees, streetlights, cars, police cars and blocky roleplay characters
+- Editable scene props with selection, visibility, search, duplicate, rename, delete, transforms, material/color controls and GLB character/prop import
 - Cinematic camera presets: wide, street, close-up and top-down; animated camera position, look-at target and field of view with camera keyframes
 - Camera keyframes for position, look-at target and field of view, interpolated through the shot timeline
 - Atmosphere presets for day, sunset, night and fog, plus manual world color, fog, exposure and lighting controls
