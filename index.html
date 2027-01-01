@@ -84,27 +84,18 @@ $('wireBtn').onclick=()=>{if(!selected)return;selected.material.wireframe=!selec
 function subdivideGeometry(geometry){
  const source=geometry.index?geometry.toNonIndexed():geometry.clone(),attributes=source.attributes,count=attributes.position.count;
  if(count%3!==0||count>300000){source.dispose();throw Error('Mesh is too large or does not contain complete triangles')}
- const output={};for(const [name,attr] of Object.entries(attributes)){if(attr.isInterleavedBufferAttribute){source.dispose();throw Error('Interleaved mesh attributes are not supported for subdivision')}output[name]=[]}
- const midpoint=(attr,a,b)=>{const values=[];for(let k=0;k<attr.itemSize;k++)values.push((attr.getComponent(a,k)+attr.getComponent(b,k))*.5);return values};
- const emit=(a,b,c)=>{for(const [name,attr] of Object.entries(attributes))for(const id of [a,b,c])for(let k=0;k<attr.itemSize;k++)output[name].push(attr.getComponent(id,k))};
+ for(const attr of Object.values(attributes))if(attr.isInterleavedBufferAttribute){source.dispose();throw Error('Interleaved mesh attributes are not supported for subdivision')}
+ const output={};for(const [name,attr] of Object.entries(attributes))output[name]=[];
+ const read=(attr,id)=>Array.from({length:attr.itemSize},(_,k)=>attr.getComponent(id,k));
+ const mid=(a,b)=>a.map((v,k)=>(v+b[k])*.5);
  for(let i=0;i<count;i+=3){
-  const ids=[i,i+1,i+2],m01={},m12={},m20={};
-  for(const [name,attr] of Object.entries(attributes)){m01[name]=midpoint(attr,ids[0],ids[1]);m12[name]=midpoint(attr,ids[1],ids[2]);m20[name]=midpoint(attr,ids[2],ids[0])}
-  const add=(a,b,c)=>{for(const [name,attr] of Object.entries(attributes))for(const val of [a,b,c]){const v=Array.isArray(val)?val:Array.from({length:attr.itemSize},(_,k)=>attr.getComponent(val,k));output[name].push(...v)}};
-  add(ids[0],m01.position||[],m20.position||[]);
-  add(m01.position||[],ids[1],m12.position||[]);
-  add(m20.position||[],m12.position||[],ids[2]);
-  add(m01.position||[],m12.position||[],m20.position||[]);
-  for(const name of Object.keys(attributes)){
-   if(name==='position')continue;
-   const attr=attributes[name],values=output[name];values.splice(values.length-attr.itemSize*12);
-   const p=m01[name],q=m12[name],r=m20[name],a=ids[0],b=ids[1],c=ids[2];
-   const read=id=>Array.from({length:attr.itemSize},(_,k)=>attr.getComponent(id,k));
-   for(const tri of [[a,p,r],[p,b,q],[r,q,c],[p,q,r]])for(const v of tri)values.push(...(Array.isArray(v)?v:read(v)));
+  for(const [name,attr] of Object.entries(attributes)){
+   const a=read(attr,i),b=read(attr,i+1),c=read(attr,i+2),ab=mid(a,b),bc=mid(b,c),ca=mid(c,a),dst=output[name];
+   for(const tri of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])for(const vertex of tri)dst.push(...vertex);
   }
  }
  const next=new THREE.BufferGeometry();for(const [name,values] of Object.entries(output))next.setAttribute(name,new THREE.Float32BufferAttribute(values,attributes[name].itemSize));
- if(!next.attributes.normal)next.computeVertexNormals();else{for(let i=0;i<next.attributes.normal.count;i++){const n=new THREE.Vector3().fromBufferAttribute(next.attributes.normal,i).normalize();next.attributes.normal.setXYZ(i,n.x,n.y,n.z)}}
+ if(!next.attributes.normal)next.computeVertexNormals();else for(let i=0;i<next.attributes.normal.count;i++){const n=new THREE.Vector3().fromBufferAttribute(next.attributes.normal,i).normalize();next.attributes.normal.setXYZ(i,n.x,n.y,n.z)}
  next.computeBoundingBox();next.computeBoundingSphere();source.dispose();return next
 }
 $('subdivideBtn').onclick=()=>{if(!selected)return;clearFaceOutline();const next=subdivideGeometry(selected.geometry);selected.geometry.dispose();selected.geometry=next;selectedFaceIndex=null;dirty=true;toast('Mesh subdivided · one level')};
