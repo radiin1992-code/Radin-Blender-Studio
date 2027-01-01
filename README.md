@@ -12,7 +12,7 @@ A mobile-first scene builder for creating blocky Roblox-style town roleplay shot
 - Atmosphere presets for day, sunset, night and fog, plus manual world color, fog, exposure and lighting controls
 - Per-object animation keyframes with position, rotation and scale interpolation
 - Project JSON save/import, local draft recovery and bounded undo/redo history
-- HD/Full HD output settings and 24/30/60 FPS timeline controls
+- HD/Full HD output settings, landscape 16:9 / vertical 9:16 / square 1:1 / classic 4:3 framing, and 24/30/60 FPS timeline controls
 - Cloudflare MCP bridge for AI-assisted scene construction, object edits, materials, camera and animation settings
 
 ## Cloudflare MCP
