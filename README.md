@@ -1,28 +1,28 @@
-# Radin Blender Studio
+# Radin Town Movie Studio
 
-A mobile-first browser 3D editor prototype intended to be packaged with **HTML to APK Builder**. The app entry point is `index.html`.
+A mobile-first scene builder for creating blocky Roblox-style town roleplay shots and short cinematic videos. The single-file app entry point is `index.html`, intended for HTML-to-APK Builder workflows.
 
-## Implemented foundation
-- Three.js 3D viewport with touch orbit controls, grid, lighting and shadows
-- Primitive mesh creation: box, UV sphere, cylinder, cone, torus, plane, icosphere, capsule, torus knot, ring, circle and wedge
-- Searchable scene object list with live object count, selection, visibility toggles, duplicate, unique-name validation, rename and delete
-- Transform editing: position, Euler rotation and scale, interactive viewport gizmos and optional transform snapping
-- Physical PBR material controls: base color, metallic, roughness, opacity, clearcoat, glass transmission and emissive glow with Metal/Plastic/Glass/Neon presets
-- Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation, triangle subdivision, selected-face extrusion/inset, destructive X/Y/Z geometry mirroring and front/side/top/orbit camera presets
-- World and render controls: background, fog range, exposure, ambient/key light intensity and color, camera field of view; project files preserve camera position and orbit target
-- Keyframe timeline with shortest-path Euler rotation interpolation, clickable key markers, in-place key updates, deletion and per-object animation clearing
-- Project JSON save/export and import with editable mesh geometry, automatic local draft recovery, and bounded undo/redo history
-- Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
-- OBJ import with OBJLoader; OBJ export writes geometry positions, UV coordinates, transformed vertex normals, plus a companion MTL material library. Binary glTF (`.glb`) import/export preserves supported mesh transforms and materials
-- Cloudflare MCP connection panel and live scene synchronization bridge, including direct AI-created triangle mesh geometry, UV coordinates, camera framing, and in-place animation keyframe updates
+## Creator tools
+
+- Three.js viewport with touch orbit, pan, zoom, shadows and a ground grid
+- Quick-build town kits: full street layout, houses, shops, trees, streetlights, cars, police cars and blocky roleplay characters
+- Editable scene props with selection, visibility, search, duplicate, rename, delete, transforms and material/color controls
+- Cinematic camera presets: wide, street, close-up and top-down
+- Camera keyframes for position, look-at target and field of view, interpolated through the shot timeline
+- Atmosphere presets for day, sunset, night and fog, plus manual world color, fog, exposure and lighting controls
+- Per-object animation keyframes with position, rotation and scale interpolation
+- Project JSON save/import, local draft recovery and bounded undo/redo history
+- HD/Full HD output settings and 24/30/60 FPS timeline controls
+- Cloudflare MCP bridge for AI-assisted scene construction, object edits, materials, camera and animation settings
 
 ## Cloudflare MCP
-Worker source: `cloudflare/worker.js`. Deployment guide: `cloudflare/README.md`. Bind Workers KV as `RADIN_STATE` and set secret `MCP_TOKEN`. Never commit the token.
 
-## APK Builder notes
-Use `index.html` as the app's HTML entry file. The current Three.js and OrbitControls libraries load from jsDelivr, so first launch requires internet. For a fully offline APK, vendor compatible Three.js scripts locally and bundle them with the HTML during a later packaging pass.
+Worker source: `cloudflare/worker.js`. Deployment instructions: `cloudflare/README.md`. Bind Workers KV as `RADIN_STATE` and set the `MCP_TOKEN` secret. Never commit the token.
 
-## Export limitations
-- OBJ export creates two files (`radin-scene.obj` and `radin-scene.mtl`); keep them together when importing into another 3D tool. GLB import/export is available through Three.js GLTFLoader/GLTFExporter; FBX is not supported.
-- The video export button uses the browser's native MediaRecorder only if it reports MP4 support. Many Android WebViews expose WebM instead. Reliable MP4 rendering needs an FFmpeg-capable service; the MCP `render_request` currently queues a request and does not encode video by itself.
-- This is an evolving 3D editor foundation, not feature parity with desktop Blender.
+## Android packaging
+
+Use `index.html` as the HTML entry file. Three.js and its controls currently load from jsDelivr, so an internet connection is required. The app has not been packaged into a signed APK in this repository.
+
+## Video export limits
+
+The export action checks the browser's native MediaRecorder support and only labels the output MP4 when an MP4 codec is actually supported. Many Android WebViews expose WebM instead. A reliable MP4 export path requires an FFmpeg-capable rendering service; the MCP `render_request` tool currently queues a request and does not encode video by itself.
