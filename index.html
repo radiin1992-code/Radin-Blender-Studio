@@ -76,6 +76,23 @@ function townFacility(kind){
  if(school){townPart('Cylinder','School_Flag_Pole',[-5,5,0],[.12,5,.12],'#d6d9df');townPart('Box','School_Flag',[-4.5,7,0],[1,.65,.08],'#e54b4b')}
  if(gas){townPart('Box','Gas_Canopy',[0,5.5,7],[15,.45,5],'#e8e8e8');for(const x of [-6,6])townPart('Box','Gas_Canopy_Support',[x,2.8,7],[.3,5.4,.3],'#aab2bd');for(const x of [-4,0,4]){townPart('Box','Gas_Pump_Base_'+x,[x,1.15,7],[1.1,2.3,.8],'#e7e9ed');townPart('Box','Gas_Pump_Display_'+x,[x,1.9,7.43],[.65,.55,.08],'#242d3b');townPart('Box','Gas_Pump_Hose_'+x,[x+.45,1.5,7.2],[.12,1.1,.12],'#222831')}}
 }
+function placeTownKitApart(fromIndex){
+ const added=objects.slice(fromIndex),existing=objects.slice(0,fromIndex);
+ if(!added.length||!existing.length)return;
+ const bounds=list=>{const b=new THREE.Box3();list.forEach(o=>{if(o.visible)b.expandByObject(o)});return b};
+ const fresh=bounds(added);if(fresh.isEmpty())return;
+ const size=fresh.getSize(new THREE.Vector3()),pad=5;
+ const candidates=[[48,0],[-48,0],[0,48],[0,-48],[48,48],[-48,48],[48,-48],[-48,-48],[96,0],[-96,0],[0,96],[0,-96],[96,48],[-96,48],[96,-48],[-96,-48],[48,96],[-48,96],[48,-96],[-48,-96]];
+ const occupied=existing.map(o=>{const b=new THREE.Box3().setFromObject(o);return b});
+ let chosen=null;
+ for(const [dx,dz] of candidates){
+  const test=fresh.clone().translate(new THREE.Vector3(dx,0,dz)).expandByScalar(pad);
+  if(!occupied.some(b=>test.intersectsBox(b))){chosen=[dx,dz];break}
+ }
+ if(!chosen){const n=existing.length;chosen=[Math.ceil(Math.sqrt(n+1))*52,0]}
+ const delta=new THREE.Vector3(chosen[0],0,chosen[1]);
+ added.forEach(o=>o.position.add(delta));
+}
 function buildTown(kind){
  const estimates={street:100,house:7,shop:8,tree:3,lamp:3,car:8,police:12,character:7,walking_character:7,school:12,hospital:12,police_station:12,gas_station:18,park:10};if(objects.length+(estimates[kind]||0)>500){toast('Scene limit: remove some props before adding this set');return}
  const before=objects.length;buildingTown=true;
@@ -95,7 +112,7 @@ function buildTown(kind){
   for(let z=-24;z<=24;z+=16){townTree(-10,z);townTree(10,z);townLamp(-6,z+7);townLamp(6,z+7)}
   townHouse(-16,-17,false);townHouse(16,17,false);townHouse(-16,17,true);townHouse(16,-17,true);townCar(-3,.5);
  }else{buildingTown=false;return}
- buildingTown=false;renderList();dirty=true;select(objects[objects.length-1]||null);toast('Built '+kind+' · '+(objects.length-before)+' parts')
+ placeTownKitApart(before);buildingTown=false;renderList();dirty=true;select(objects[objects.length-1]||null);toast('Built '+kind+' · '+(objects.length-before)+' parts · placed without overlap')
 }
 document.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>buildTown(b.dataset.town));
 function setCameraShot(kind){if(kind==='wide'){camera.position.set(24,16,27);controls.target.set(0,1,0);camera.fov=52}else if(kind==='street'){camera.position.set(3.5,5,19);controls.target.set(0,2,-8);camera.fov=44}else if(kind==='close'){camera.position.set(7,3.5,8);controls.target.set(0,1.5,0);camera.fov=38}else{camera.position.set(.01,34,.02);controls.target.set(0,0,0);camera.fov=55}camera.updateProjectionMatrix();controls.update();dirty=true}
