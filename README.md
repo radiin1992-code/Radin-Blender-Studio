@@ -8,6 +8,7 @@ A mobile-first scene builder for creating blocky Roblox-style town roleplay shot
 - Quick-build town kits: full street layout, houses, shops, school, hospital, police station, gas station, parks, trees, streetlights, cars, police cars and blocky roleplay characters
 - Editable scene props with selection, visibility, search, duplicate, rename, delete, transforms, material/color controls and GLB character/prop import
 - Cinematic camera presets: wide, street, close-up and top-down; animated camera position, look-at target and field of view with camera keyframes
+- Persistent title and subtitle overlays rendered into the video, with editable text and color
 - Camera keyframes for position, look-at target and field of view, interpolated through the shot timeline
 - Atmosphere presets for day, sunset, night and fog, plus manual world color, fog, exposure and lighting controls
 - Per-object animation keyframes with position, rotation and scale interpolation
