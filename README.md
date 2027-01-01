@@ -9,6 +9,7 @@ A mobile-first scene builder for creating blocky Roblox-style town roleplay shot
 - Editable scene props with selection, visibility, search, duplicate, rename, delete, transforms, material/color controls and GLB character/prop import
 - Cinematic camera presets: wide, street, close-up and top-down; animated camera position, look-at target and field of view with camera keyframes
 - Persistent title and subtitle overlays rendered into the video, with editable text and color
+- Local soundtrack import, playback and audio-track capture during video export (reselect the audio file after reopening a project)
 - Camera keyframes for position, look-at target and field of view, interpolated through the shot timeline
 - Atmosphere presets for day, sunset, night and fog, plus manual world color, fog, exposure and lighting controls
 - Per-object animation keyframes with position, rotation and scale interpolation
