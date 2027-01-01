@@ -26,9 +26,9 @@ function createServer(){
   const s=await readState(workerEnv),o=findObject(s.scene,name);if(color!==undefined)o.color=color;if(metallic!==undefined)o.metalness=metallic;if(roughness!==undefined)o.roughness=roughness;if(opacity!==undefined)o.opacity=opacity;if(clearcoat!==undefined)o.clearcoat=clearcoat;if(emissive!==undefined)o.emissive=emissive;if(emissiveIntensity!==undefined)o.emissiveIntensity=emissiveIntensity;if(transmission!==undefined)o.transmission=transmission;await writeState(workerEnv,s);return output(o)
  });
  server.registerTool("object_geometry_set",{description:"Replace a mesh with custom triangle geometry using local-space vertices, optional triangle indices and optional UV coordinates.",inputSchema:{name:z.string(),vertices:z.array(z.number().finite()).min(9).max(900000),indices:z.array(z.number().int().min(0)).max(1800000).optional(),uvs:z.array(z.number().finite()).max(600000).optional()}},async({name,vertices,indices,uvs})=>{
-  if(vertices.length%9!==0)throw Error("Vertices must contain complete triangles (a multiple of 9 numbers).");
+  if(vertices.length%3!==0)throw Error("Vertices must contain complete XYZ coordinates.");
   const vertexCount=vertices.length/3;
-  if(indices&&(indices.length===0||indices.length%3!==0||indices.some(i=>i>=vertexCount)))throw Error("Indices must reference valid vertices in complete triangles.");
+  if(indices&&(indices.length===0||indices.length%3!==0||indices.some(i=>i>=vertexCount)))throw Error("Indices must reference valid vertices in complete triangles.");if(!indices&&vertexCount%3!==0)throw Error("Non-indexed geometry must contain complete triangles.");
   if(uvs&&uvs.length!==vertexCount*2)throw Error("UV coordinates must contain two numbers per vertex.");
   const s=await readState(workerEnv),o=findObject(s.scene,name);
   o.geometry={attributes:{position:{itemSize:3,array:vertices}},index:indices||null};
