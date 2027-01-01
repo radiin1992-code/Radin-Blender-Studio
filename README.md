@@ -13,7 +13,7 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Keyframe timeline with transform interpolation, clickable key markers, in-place key updates, deletion and per-object animation clearing
 - Project JSON save/export and import with editable mesh geometry, automatic local draft recovery, and bounded undo/redo history
 - Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
-- OBJ geometry export and binary glTF (`.glb`) import/export with mesh transforms and materials
+- OBJ import/export and binary glTF (`.glb`) import/export with mesh transforms and materials
 - Cloudflare MCP connection panel and live scene synchronization bridge
 
 ## Cloudflare MCP
