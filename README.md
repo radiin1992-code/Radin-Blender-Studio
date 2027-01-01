@@ -5,7 +5,7 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 ## Implemented foundation
 - Three.js 3D viewport with touch orbit controls, grid, lighting and shadows
 - Primitive mesh creation: box, UV sphere, cylinder, cone, torus, plane, icosphere, capsule, torus knot, ring, circle and wedge
-- Scene object list, selection, duplicate, rename and delete
+- Scene object list, selection, visibility toggles, duplicate, rename and delete
 - Transform editing: position, Euler rotation and scale, interactive viewport gizmos and optional transform snapping
 - Physical PBR material controls: base color, metallic, roughness, opacity, clearcoat, glass transmission and emissive glow with Metal/Plastic/Glass/Neon presets
 - Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation, triangle subdivision, selected-face extrusion/inset, destructive X/Y/Z geometry mirroring and front/side/top/orbit camera presets
