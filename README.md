@@ -13,7 +13,7 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Keyframe timeline with transform interpolation, clickable key markers, in-place key updates, deletion and per-object animation clearing
 - Project JSON save/export and import with editable mesh geometry, automatic local draft recovery, and bounded undo/redo history
 - Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
-- OBJ import/export and binary glTF (`.glb`) import/export with mesh transforms and materials
+- OBJ import with OBJLoader; OBJ export writes geometry positions, UV coordinates, transformed vertex normals, plus a companion MTL material library. Binary glTF (`.glb`) import/export preserves supported mesh transforms and materials
 - Cloudflare MCP connection panel and live scene synchronization bridge
 
 ## Cloudflare MCP
@@ -23,6 +23,6 @@ Worker source: `cloudflare/worker.js`. Deployment guide: `cloudflare/README.md`.
 Use `index.html` as the app's HTML entry file. The current Three.js and OrbitControls libraries load from jsDelivr, so first launch requires internet. For a fully offline APK, vendor compatible Three.js scripts locally and bundle them with the HTML during a later packaging pass.
 
 ## Export limitations
-- OBJ exports mesh geometry. GLB import/export is available through Three.js GLTFLoader/GLTFExporter; FBX is not supported.
+- OBJ export creates two files (`radin-scene.obj` and `radin-scene.mtl`); keep them together when importing into another 3D tool. GLB import/export is available through Three.js GLTFLoader/GLTFExporter; FBX is not supported.
 - The video export button uses the browser's native MediaRecorder only if it reports MP4 support. Many Android WebViews expose WebM instead. Reliable MP4 rendering needs an FFmpeg-capable service; the MCP `render_request` currently queues a request and does not encode video by itself.
 - This is an evolving 3D editor foundation, not feature parity with desktop Blender.
