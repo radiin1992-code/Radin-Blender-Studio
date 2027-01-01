@@ -7,7 +7,7 @@ A mobile-first scene builder for creating blocky Roblox-style town roleplay shot
 - Three.js viewport with touch orbit, pan, zoom, shadows and a ground grid
 - Quick-build town kits: full street layout, houses, shops, trees, streetlights, cars, police cars and blocky roleplay characters
 - Editable scene props with selection, visibility, search, duplicate, rename, delete, transforms and material/color controls
-- Cinematic camera presets: wide, street, close-up and top-down
+- Cinematic camera presets: wide, street, close-up and top-down; animated camera position, look-at target and field of view with camera keyframes
 - Camera keyframes for position, look-at target and field of view, interpolated through the shot timeline
 - Atmosphere presets for day, sunset, night and fog, plus manual world color, fog, exposure and lighting controls
 - Per-object animation keyframes with position, rotation and scale interpolation
@@ -25,4 +25,4 @@ Use `index.html` as the HTML entry file. Three.js and its controls currently loa
 
 ## Video export limits
 
-The export action checks the browser's native MediaRecorder support and only labels the output MP4 when an MP4 codec is actually supported. Many Android WebViews expose WebM instead. A reliable MP4 export path requires an FFmpeg-capable rendering service; the MCP `render_request` tool currently queues a request and does not encode video by itself.
+The export action uses MP4 when the browser exposes an MP4 codec and falls back to WebM on Android WebViews that do not. A reliable MP4 export path on devices without an MP4 codec requires an FFmpeg-capable rendering service; the MCP `render_request` tool currently queues a request and does not encode video by itself.
