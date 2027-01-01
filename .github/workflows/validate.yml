@@ -23,7 +23,13 @@ jobs:
           if not inline:
               raise SystemExit('No inline application script found')
           Path('/tmp/radin-app-check.js').write_text('\n'.join(inline), encoding='utf-8')
-          print(f'Found {len(inline)} inline script(s)')
+          ids = re.findall(r'\bid="([^"]+)"', html)
+          refs = re.findall(r"\$\('([^']+)'\)", html)
+          missing = sorted(set(refs) - set(ids))
+          duplicates = sorted({item for item in ids if ids.count(item) > 1})
+          if missing or duplicates:
+              raise SystemExit(f'HTML ID validation failed: missing={missing}, duplicates={duplicates}')
+          print(f'Found {len(inline)} inline script(s), {len(ids)} unique element IDs and {len(refs)} static ID references')
           PY
           node --check /tmp/radin-app-check.js
       - name: Install Cloudflare Worker dependencies
