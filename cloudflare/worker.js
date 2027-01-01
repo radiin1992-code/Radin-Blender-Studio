@@ -25,6 +25,16 @@ function createServer(){
  server.registerTool("material_set",{description:"Set an object's base color, metallic, roughness and opacity.",inputSchema:{name:z.string(),color:z.string().optional(),metallic:z.number().min(0).max(1).optional(),roughness:z.number().min(0).max(1).optional(),opacity:z.number().min(.05).max(1).optional()}},async({name,color,metallic,roughness,opacity})=>{
   const s=await readState(workerEnv),o=findObject(s.scene,name);if(color!==undefined)o.color=color;if(metallic!==undefined)o.metalness=metallic;if(roughness!==undefined)o.roughness=roughness;if(opacity!==undefined)o.opacity=opacity;await writeState(workerEnv,s);return output(o)
  });
+ server.registerTool("object_list",{description:"List all mesh objects in the current scene with transforms and materials."},async()=>output((await readState(workerEnv)).scene.objects));
+ server.registerTool("object_rename",{description:"Rename a mesh object and preserve its animation track.",inputSchema:{name:z.string(),newName:z.string().min(1).max(80)}},async({name,newName})=>{
+  const s=await readState(workerEnv),o=findObject(s.scene,name);if(s.scene.objects.some(x=>x!==o&&x.name===newName))throw Error("An object with that name already exists.");o.name=newName;if(s.scene.keys&&s.scene.keys[name]){s.scene.keys[newName]=s.scene.keys[name];delete s.scene.keys[name]}await writeState(workerEnv,s);return output({renamed:name,newName})
+ });
+ server.registerTool("object_duplicate",{description:"Duplicate a mesh object, including its material and transform, with an optional position offset.",inputSchema:{name:z.string(),newName:z.string().optional(),offset:z.array(z.number()).length(3).optional()}},async({name,newName,offset})=>{
+  const s=await readState(workerEnv),src=findObject(s.scene,name),n=newName||name+"_copy";if(s.scene.objects.some(x=>x.name===n))throw Error("An object with that name already exists.");const d=JSON.parse(JSON.stringify(src));d.name=n;const delta=offset||[1,0,0];d.position=d.position.map((v,i)=>v+delta[i]);s.scene.objects.push(d);if(s.scene.keys&&s.scene.keys[name])s.scene.keys[n]=JSON.parse(JSON.stringify(s.scene.keys[name]));await writeState(workerEnv,s);return output(d)
+ });
+ server.registerTool("scene_clear",{description:"Remove all mesh objects and their animation keyframes from the current scene.",inputSchema:{confirm:z.literal(true)}},async()=>{
+  const s=await readState(workerEnv);const removed=s.scene.objects.length;s.scene.objects=[];s.scene.keys={};await writeState(workerEnv,s);return output({cleared:true,removed})
+ });
  server.registerTool("object_delete",{description:"Delete a mesh object by exact name.",inputSchema:{name:z.string()}},async({name})=>{
   const s=await readState(workerEnv),i=s.scene.objects.findIndex(o=>o.name===name);if(i<0)throw Error("Object not found: "+name);s.scene.objects.splice(i,1);delete s.scene.keys[name];await writeState(workerEnv,s);return output({deleted:name})
  });
