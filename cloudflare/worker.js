@@ -26,6 +26,9 @@ function createServer(){
   const s=await readState(workerEnv),o=findObject(s.scene,name);if(color!==undefined)o.color=color;if(metallic!==undefined)o.metalness=metallic;if(roughness!==undefined)o.roughness=roughness;if(opacity!==undefined)o.opacity=opacity;if(clearcoat!==undefined)o.clearcoat=clearcoat;if(emissive!==undefined)o.emissive=emissive;if(emissiveIntensity!==undefined)o.emissiveIntensity=emissiveIntensity;if(transmission!==undefined)o.transmission=transmission;await writeState(workerEnv,s);return output(o)
  });
  server.registerTool("object_list",{description:"List all mesh objects in the current scene with transforms and materials."},async()=>output((await readState(workerEnv)).scene.objects));
+ server.registerTool("object_visibility",{description:"Show or hide a mesh object in the editor.",inputSchema:{name:z.string(),visible:z.boolean()}},async({name,visible})=>{
+  const s=await readState(workerEnv),o=findObject(s.scene,name);o.visible=visible;await writeState(workerEnv,s);return output({name,visible})
+ });
  server.registerTool("object_rename",{description:"Rename a mesh object and preserve its animation track.",inputSchema:{name:z.string(),newName:z.string().min(1).max(80)}},async({name,newName})=>{
   const s=await readState(workerEnv),o=findObject(s.scene,name);if(s.scene.objects.some(x=>x!==o&&x.name===newName))throw Error("An object with that name already exists.");o.name=newName;s.scene.keys||={};if(s.scene.keys[name]){s.scene.keys[newName]=s.scene.keys[name];delete s.scene.keys[name]}await writeState(workerEnv,s);return output({renamed:name,newName})
  });
