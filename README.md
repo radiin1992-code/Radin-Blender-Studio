@@ -8,10 +8,11 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Scene object list, selection, duplicate, rename and delete
 - Transform editing: position, Euler rotation and scale
 - PBR material controls: base color, metallic, roughness and opacity
-- Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation and one-level triangle subdivision
+- Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation, triangle subdivision, selected-face extrusion/inset and destructive X/Y/Z geometry mirroring
 - World and render controls: background, fog range, exposure, ambient/key light intensity and color, camera field of view
 - Keyframe timeline with transform interpolation
-- Project JSON save/export and import
+- Project JSON save/export and import, automatic local draft recovery, and bounded undo/redo history
+- Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
 - OBJ geometry export
 - Cloudflare MCP connection panel and live scene synchronization bridge
 
