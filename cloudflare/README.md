@@ -34,4 +34,4 @@ scene_get, object_list, `town_kit_create` (street, house, shop, tree, streetligh
 The Worker persists scene state in KV. The open editor polls the authenticated bridge and applies changes to the viewport. Keep the editor open for live visual updates.
 
 ## Video rendering status
-render_request queues a request for the editor; it is not an FFmpeg encoder. The browser export path can create MP4 only when Android WebView exposes a supported MP4 MediaRecorder codec. The editor also exposes world color, fog, exposure, ambient/key lighting and camera FOV controls. Guaranteed MP4 requires a separate FFmpeg-capable render worker or container.
+render_request queues a request for the editor; it is not an FFmpeg encoder. The browser export path can create MP4 only when Android WebView exposes a supported MP4 MediaRecorder codec. The editor also exposes world color, fog, exposure, ambient/key lighting, camera FOV and animated camera keys. `render_settings` accepts landscape 16:9, vertical 9:16, square 1:1 and classic 4:3 aspect ratios. Guaranteed MP4 requires a separate FFmpeg-capable render worker or container.
