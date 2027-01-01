@@ -10,7 +10,7 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Physical PBR material controls: base color, metallic, roughness, opacity, clearcoat, glass transmission and emissive glow with Metal/Plastic/Glass/Neon presets
 - Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation, triangle subdivision, selected-face extrusion/inset, destructive X/Y/Z geometry mirroring and front/side/top/orbit camera presets
 - World and render controls: background, fog range, exposure, ambient/key light intensity and color, camera field of view
-- Keyframe timeline with transform interpolation
+- Keyframe timeline with transform interpolation, clickable key markers, in-place key updates, deletion and per-object animation clearing
 - Project JSON save/export and import with editable mesh geometry, automatic local draft recovery, and bounded undo/redo history
 - Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
 - OBJ geometry export and binary glTF (`.glb`) import/export with mesh transforms and materials
