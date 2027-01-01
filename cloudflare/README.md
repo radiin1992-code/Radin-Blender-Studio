@@ -29,7 +29,7 @@ Header: Authorization: Bearer YOUR_TOKEN
 In the editor, open the MCP tab, enter the Worker base URL and token, then select Connect MCP.
 
 ## Tools
-scene_get, object_list, object_create, object_transform, object_visibility, object_rename, object_duplicate, object_delete, scene_clear, material_set, animation_keyframe, scene_settings, render_settings, and render_request. `object_geometry_set` replaces a mesh with custom local-space triangle vertices and optional indices/UVs (bounded to protect Worker memory). `scene_settings` can also set camera position and orbit target. Repeated `animation_keyframe` calls at the same frame update that key instead of creating duplicates. Material editing supports metallic, roughness, opacity, clearcoat, transmission and emissive glow.
+scene_get, object_list, `town_kit_create` (street, house, shop, tree, streetlight, car, police car and blocky character kits), object_create, object_visibility, object_rename, object_duplicate, object_delete, scene_clear, material_set, animation_keyframe, scene_settings, render_settings, and render_request. `object_geometry_set` replaces a mesh with custom local-space triangle vertices and optional indices/UVs (bounded to protect Worker memory). `scene_settings` can also set camera position, orbit target and cinematic camera keyframes. Repeated `animation_keyframe` calls at the same frame update that key instead of creating duplicates. Material editing supports metallic, roughness, opacity, clearcoat, transmission and emissive glow.
 
 The Worker persists scene state in KV. The open editor polls the authenticated bridge and applies changes to the viewport. Keep the editor open for live visual updates.
 
