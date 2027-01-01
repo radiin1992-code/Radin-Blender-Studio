@@ -14,7 +14,7 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Project JSON save/export and import with editable mesh geometry, automatic local draft recovery, and bounded undo/redo history
 - Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
 - OBJ import with OBJLoader; OBJ export writes geometry positions, UV coordinates, transformed vertex normals, plus a companion MTL material library. Binary glTF (`.glb`) import/export preserves supported mesh transforms and materials
-- Cloudflare MCP connection panel and live scene synchronization bridge
+- Cloudflare MCP connection panel and live scene synchronization bridge, including direct AI-created triangle mesh geometry, UV coordinates, camera framing, and in-place animation keyframe updates
 
 ## Cloudflare MCP
 Worker source: `cloudflare/worker.js`. Deployment guide: `cloudflare/README.md`. Bind Workers KV as `RADIN_STATE` and set secret `MCP_TOKEN`. Never commit the token.
