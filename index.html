@@ -53,6 +53,7 @@ function townFacility(kind){
  if(gas){townPart('Box','Gas_Canopy',[0,5.5,7],[15,.45,5],'#e8e8e8');for(const x of [-6,6])townPart('Box','Gas_Canopy_Support',[x,2.8,7],[.3,5.4,.3],'#aab2bd');for(const x of [-4,0,4]){townPart('Box','Gas_Pump_Base_'+x,[x,1.15,7],[1.1,2.3,.8],'#e7e9ed');townPart('Box','Gas_Pump_Display_'+x,[x,1.9,7.43],[.65,.55,.08],'#242d3b');townPart('Box','Gas_Pump_Hose_'+x,[x+.45,1.5,7.2],[.12,1.1,.12],'#222831')}}
 }
 function buildTown(kind){
+ const estimates={street:100,house:7,shop:8,tree:3,lamp:3,car:8,police:12,character:7,school:12,hospital:12,police_station:12,gas_station:18,park:10};if(objects.length+(estimates[kind]||0)>500){toast('Scene limit: remove some props before adding this set');return}
  const before=objects.length;buildingTown=true;
  if(kind==='tree')townTree(0,0);
  else if(kind==='lamp')townLamp(0,0);
