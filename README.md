@@ -6,12 +6,12 @@ A mobile-first browser 3D editor prototype intended to be packaged with **HTML t
 - Three.js 3D viewport with touch orbit controls, grid, lighting and shadows
 - Primitive mesh creation: box, UV sphere, cylinder, cone, torus, plane, icosphere, capsule, torus knot, ring, circle and wedge
 - Scene object list, selection, duplicate, rename and delete
-- Transform editing: position, Euler rotation and scale
+- Transform editing: position, Euler rotation and scale, interactive viewport gizmos and optional transform snapping
 - Physical PBR material controls: base color, metallic, roughness, opacity, clearcoat and emissive glow
 - Viewport mesh tools: face selection by tapping the mesh, selected-triangle extrusion, wireframe, smooth/flat shading, normal recalculation, triangle subdivision, selected-face extrusion/inset, destructive X/Y/Z geometry mirroring and front/side/top/orbit camera presets
 - World and render controls: background, fog range, exposure, ambient/key light intensity and color, camera field of view
 - Keyframe timeline with transform interpolation
-- Project JSON save/export and import, automatic local draft recovery, and bounded undo/redo history
+- Project JSON save/export and import with editable mesh geometry, automatic local draft recovery, and bounded undo/redo history
 - Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+D duplicate, Delete remove, F focus, G grid, Space play/pause, Esc close mobile panel
 - OBJ geometry export and binary glTF (`.glb`) import/export with mesh transforms and materials
 - Cloudflare MCP connection panel and live scene synchronization bridge
