@@ -33,3 +33,5 @@ The export action uses MP4 when the browser exposes an MP4 codec and falls back 
 ## Automatic Roblox roleplay storyboarding
 
 The Town panel includes four automatic camera-sequence presets: Town Intro, Meet & Talk, Chase Scene, and Drama Scene. Choose a 1–5 second cut length and generate an eight-shot camera track around visible town props and the selected character. The generator writes camera keyframes into the existing timeline and keeps transitions continuous (no intentional black-screen gaps). Vertical 9:16 is the default output format for short-form Roblox roleplay videos; landscape, square, and classic formats remain available. These are camera/storyboard presets, not a fully automated story-to-film or voice-generation system.
+
+Town kits now auto-place beside existing builds instead of stacking at the origin. Character animation keyframes are translated with their character parts, so a walking character keeps its position after automatic placement.
