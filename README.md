@@ -28,3 +28,8 @@ Use `index.html` as the HTML entry file. Three.js and its controls currently loa
 ## Video export limits
 
 The export action uses MP4 when the browser exposes an MP4 codec and falls back to WebM on Android WebViews that do not. A reliable MP4 export path on devices without an MP4 codec requires an FFmpeg-capable rendering service; the MCP `render_request` tool currently queues a request and does not encode video by itself.
+
+
+## Automatic Roblox roleplay storyboarding
+
+The Town panel includes four automatic camera-sequence presets: Town Intro, Meet & Talk, Chase Scene, and Drama Scene. Choose a 1–5 second cut length and generate an eight-shot camera track around visible town props and the selected character. The generator writes camera keyframes into the existing timeline and keeps transitions continuous (no intentional black-screen gaps). Vertical 9:16 is the default output format for short-form Roblox roleplay videos; landscape, square, and classic formats remain available. These are camera/storyboard presets, not a fully automated story-to-film or voice-generation system.
